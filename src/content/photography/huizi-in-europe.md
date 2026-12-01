@@ -3,7 +3,6 @@ title: Huizi
 date: "2013-10-27"
 categories:
   - Portrait
-  - Travels
 tags:
   - 欧洲
 photos:
