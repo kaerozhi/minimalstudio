@@ -12,6 +12,8 @@ export async function getStaticPaths() {
   for (const collection of collectionNames) {
     const entries = await getCollection(collection);
     for (const entry of entries) {
+      // draft: true 的文章不生成详情页（列表已过滤，详情页也必须过滤）
+      if (entry.data.draft === true) continue;
       paths.push({
         params: {
           collection,
