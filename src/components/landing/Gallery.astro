@@ -22,7 +22,7 @@ const postsWithPaths = visibleGalleries.map((post) => ({
     {postsWithPaths.slice(0, 9).map((post) => (
       <div class="break-inside-avoid mb-6 overflow-hidden rounded-lg">
         <a href={post.href}>
-          <img class="h-auto max-w-full grayscale hover:grayscale-0 hover:scale-110 duration-300" src={post.data.photos[0]} alt={post.data.title} />
+          <img class="h-auto max-w-full grayscale hover:grayscale-0 hover:scale-110 duration-300" src={post.data.photos[0]} alt={post.data.title} loading="lazy" decoding="async" />
         </a>
       </div>
     ))}

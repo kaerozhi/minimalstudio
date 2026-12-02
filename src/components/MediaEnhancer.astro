@@ -134,6 +134,11 @@
       const item = document.createElement('div');
       item.className = 'album-item';
       
+      // 懒加载图片在进入视口前拿不到 naturalWidth，先给一个占位比例，
+      // 否则 flex 项会因为没有 flex-basis 而塌陷成 0 宽。
+      item.style.flexGrow = '1';
+      item.style.flexBasis = '280px';
+
       const setStyles = () => {
         const ratio = (img.naturalWidth / img.naturalHeight) || 1.5;
         item.style.flexGrow = ratio.toString();

@@ -5,6 +5,7 @@ import vercel from '@astrojs/vercel';
 import tailwindcss from '@tailwindcss/vite'; // 这里你导入的是 tailwindcss
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import remarkDirective from 'remark-directive';
+import rehypeLazyMedia from './src/utils/rehype-lazy-media.mjs';
 import { visit } from 'unist-util-visit';
 
 // 自定义 Remark 插件：将 ::: 语法转换为带类名的 div
@@ -49,6 +50,8 @@ export default defineConfig({
       markdownMediaDirective
     ],
     rehypePlugins: [
+      // 正文媒体懒加载：img/iframe 延迟、video 不预载（首图保持 eager 供 LCP）
+      [rehypeLazyMedia, { eagerFirst: 1 }],
       [
         rehypeAutolinkHeadings,
         {

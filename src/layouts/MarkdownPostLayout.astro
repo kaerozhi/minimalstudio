@@ -34,7 +34,7 @@ const { entry, collection, toc, headings } = Astro.props;
 
       <div class="alignfull">
         {entry.data.photos?.[0] && (
-          <Cover photos={entry.data.photos} ratio="16/9" title={entry.data.title} />
+          <Cover photos={entry.data.photos} ratio="16/9" title={entry.data.title} loading="eager" />
         )}
       </div>
     </div>

@@ -1,10 +1,23 @@
 ---
-const { photos, title } = Astro.props;
+interface Props {
+  photos: string[] | string;
+  title?: string;
+  ratio?: string;
+  /** 'eager' 用于文章详情页首图（LCP），列表卡片默认 lazy */
+  loading?: 'eager' | 'lazy';
+}
 
-const cover = Array.isArray(photos) ? photos[0] : null;
+const { photos, title, loading = 'lazy' } = Astro.props;
+
+const cover = Array.isArray(photos) ? photos[0] : photos;
 ---
-<img 
-  src={cover}
-  alt={title}
-  class="h-full w-full object-cover"
-/>
+{cover && (
+  <img
+    src={cover}
+    alt={title}
+    loading={loading}
+    decoding="async"
+    fetchpriority={loading === 'eager' ? 'high' : 'low'}
+    class="h-full w-full object-cover"
+  />
+)}

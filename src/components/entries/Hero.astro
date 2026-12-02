@@ -25,6 +25,9 @@ const formattedDate = pubDate.toLocaleDateString('en-US', {
       <img 
         src={heroImage} 
         alt={title}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
         class="hero-img h-[110%] w-full object-cover brightness-60" 
       />
       <div class="absolute inset-0 bg-gradient-to-b from-black/5 via-transparent to-zinc-950/50"></div>

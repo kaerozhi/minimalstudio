@@ -5,7 +5,7 @@ const currentPath = Astro.url.pathname;
 const { width = "container-wide" } = Astro.props;
 ---
 <!-- Navigation Bar -->
-<nav x-data="{ open: false }" class="bg-neutral-primary fixed w-full bg-bg-page/90 backdrop-blur antialiased z-20 top-0 start-0">
+<nav x-data="{ open: false, atTop: true }" @scroll.window="atTop = window.scrollY < 50" class="bg-neutral-primary fixed w-full bg-bg-page/90 backdrop-blur antialiased z-20 top-0 start-0">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="flex h-16 justify-between">
       <!-- Left Side: Brand and Desktop Menu -->
