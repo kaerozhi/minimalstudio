@@ -29,7 +29,6 @@ export const config = {
       { title: 'Project', link: '/project' },
       { title: '写作', link: '/writing' },
       { title: 'Blog', link: '/blog' },
-      { title: '游历', link: '/category/travels' },
       { title: '关于', link: '/about' }
     ],
     button: [
