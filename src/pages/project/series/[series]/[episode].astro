@@ -1,0 +1,152 @@
+---
+/**
+ * 分集详情页：/project/series/<系列名>/<集slug>
+ *
+ * entry.id 形如 "美人无事图卷/第一集"
+ * 系列 meta（"美人无事图卷/美人无事图卷"）由 [series]/index.astro 处理，这里排除
+ */
+import { getCollection, getEntry, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getSeriesName, sortEpisodes } from '@/utils/series';
+import { formatDate } from '@/utils/format';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const all = await getCollection('series');
+  const visible = all.filter((entry) => entry.data.draft !== true);
+
+  // 分集 = 有目录前缀、且不是 meta（目录名 == 文件名）
+  const episodes = visible.filter((entry) => {
+    const parts = entry.id.split('/');
+    if (parts.length < 2) return false;
+    const isMeta = parts.length === 2 && parts[0] === parts[1];
+    return !isMeta;
+  });
+
+  return episodes.map((entry) => {
+    const parts = entry.id.split('/');
+    return {
+      params: {
+        series: parts[0],
+        episode: parts.slice(1).join('/'),
+      },
+      props: { id: entry.id },
+    };
+  });
+}
+
+const { id } = Astro.props;
+
+const all = await getCollection('series');
+const entry = all.find((e) => e.id === id);
+if (!entry) throw new Error(`未找到分集：${id}`);
+
+const seriesName = getSeriesName(entry) ?? '';
+
+// 同系列的全部分集（用于上一集/下一集）
+const siblings = sortEpisodes(
+  all.filter(
+    (e) =>
+      getSeriesName(e) === seriesName &&
+      e.id !== `${seriesName}/${seriesName}` &&
+      e.data.draft !== true
+  )
+);
+
+const currentIndex = siblings.findIndex((e) => e.id === id);
+const prev = currentIndex > 0 ? siblings[currentIndex - 1] : null;
+const next = currentIndex >= 0 && currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null;
+
+const meta = all.find((e) => e.id === `${seriesName}/${seriesName}`);
+
+const { Content, headings } = await render(entry);
+---
+
+<BaseLayout title={`${entry.data.title} — ${seriesName}`}>
+  <main class="max-w-7xl mx-auto px-8">
+    <div class="mt-32 lg:mt-40"></div>
+
+    <!-- 面包屑 -->
+    <nav class="text-sm text-zinc-500 flex items-center gap-2" aria-label="面包屑">
+      <a href="/project" class="hover:text-black">Project</a>
+      <span aria-hidden="true">/</span>
+      <a href={`/project/series/${seriesName}`} class="hover:text-black">{seriesName}</a>
+      <span aria-hidden="true">/</span>
+      <span class="text-black">{entry.data.title}</span>
+    </nav>
+
+    <header class="mt-8">
+      <p class="text-sm tracking-widest uppercase text-zinc-500">
+        第 {entry.data.seriesOrder ?? '–'} 集
+      </p>
+      <h1 class="mt-2 text-4xl md:text-6xl font-bold tracking-tighter">
+        {entry.data.title}
+      </h1>
+      {entry.data.description && (
+        <p class="mt-4 font-serif text-lg text-zinc-500 max-w-2xl">
+          {entry.data.description}
+        </p>
+      )}
+      <p class="mt-4 text-sm text-zinc-400">
+        <time datetime={entry.data.date.toISOString()}>
+          {formatDate(entry.data.date)}
+        </time>
+      </p>
+    </header>
+
+    <!-- 本集视频 -->
+    {(entry.data.video || entry.data.videoFull) && (
+      <div class="mt-10">
+        <video
+          class="w-full rounded-lg bg-black"
+          controls
+          preload="none"
+          poster={entry.data.poster ?? entry.data.photos?.[0]}
+        >
+          <source src={entry.data.videoFull ?? entry.data.video} type="video/mp4" />
+        </video>
+      </div>
+    )}
+
+    <article class="prose prose-neutral max-w-3xl mt-12">
+      <Content />
+    </article>
+
+    <!-- 上一集 / 下一集 -->
+    {(prev || next) && (
+      <nav class="mt-20 pb-8 border-t border-zinc-200 pt-8 flex items-center justify-between gap-8" aria-label="分集导航">
+        {prev ? (
+          <a href={`/project/series/${prev.id}`} class="group flex-1">
+            <span class="block text-xs text-zinc-400">上一集</span>
+            <span class="block mt-1 font-bold group-hover:underline">
+              {prev.data.title}
+            </span>
+          </a>
+        ) : (
+          <span class="flex-1"></span>
+        )}
+        {next ? (
+          <a href={`/project/series/${next.id}`} class="group flex-1 text-right">
+            <span class="block text-xs text-zinc-400">下一集</span>
+            <span class="block mt-1 font-bold group-hover:underline">
+              {next.data.title}
+            </span>
+          </a>
+        ) : (
+          <span class="flex-1"></span>
+        )}
+      </nav>
+    )}
+
+    <!-- 回到系列 -->
+    <div class="pb-24">
+      <a
+        href={`/project/series/${seriesName}`}
+        class="inline-block text-sm text-zinc-500 hover:text-black"
+      >
+        ← 返回《{meta?.data.title ?? seriesName}》
+      </a>
+    </div>
+  </main>
+</BaseLayout>

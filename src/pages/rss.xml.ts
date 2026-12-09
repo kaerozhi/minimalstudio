@@ -2,6 +2,7 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import { getEntryPath } from '@/utils/getEntryPath';
+import { SERIES_BASE } from '@/utils/series';
 
 export const prerender = true;
 
@@ -20,6 +21,13 @@ export async function GET() {
     })));
   }
 
+  // 系列：只收分集（排除系列 meta 自身），link 指向 /project/series/<系列>/<集>
+  const seriesEntries = await getCollection('series');
+  allEntries.push(...seriesEntries
+    .filter(e => !e.data.draft && e.id.split('/').length > 1)
+    .map(e => ({ ...e, collection: 'series' }))
+  );
+
   // 排序：按日期倒序
   allEntries.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 
@@ -31,7 +39,11 @@ export async function GET() {
       title: entry.data.title,
       pubDate: entry.data.date,
       description: entry.data.description,
-      link: getEntryPath(entry.collection, entry.id), // project 区集合映射到 /project/ 下
+      // project 区集合映射到 /project/ 下；series 走 /project/series/<系列>/<集>
+      link:
+        entry.collection === 'series'
+          ? `${SERIES_BASE}/${entry.id}`
+          : getEntryPath(entry.collection, entry.id),
     })),
   });
 }

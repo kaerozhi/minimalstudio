@@ -1,0 +1,144 @@
+---
+/**
+ * 系列总览页：/project/series/<系列名>
+ *
+ * 一个文件夹 = 一个系列：
+ *   src/content/series/美人无事图卷/美人无事图卷.md  ← 系列 meta（与文件夹同名）
+ *   src/content/series/美人无事图卷/第一集.md        ← 分集
+ */
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getSeriesName, sortEpisodes, getEpisodeSlug } from '@/utils/series';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+  const all = await getCollection('series');
+  const visible = all.filter((entry) => entry.data.draft !== true);
+
+  // 找出每个系列的 meta 文档：id 形如 "美人无事图卷/美人无事图卷"
+  const metas = visible.filter((entry) => {
+    const parts = entry.id.split('/');
+    return parts.length === 2 && parts[0] === parts[1];
+  });
+
+  return metas.map((entry) => ({
+    params: { series: getSeriesName(entry) },
+    props: { metaId: entry.id },
+  }));
+}
+
+const { metaId } = Astro.props;
+
+const all = await getCollection('series');
+const meta = all.find((e) => e.id === metaId);
+if (!meta) throw new Error(`未找到系列 meta：${metaId}`);
+
+const seriesName = getSeriesName(meta) ?? meta.data.title;
+
+// 该系列下的分集：同目录、且 id 不等于 meta
+const episodes = sortEpisodes(
+  all.filter(
+    (entry) =>
+      getSeriesName(entry) === seriesName &&
+      entry.id !== metaId &&
+      entry.data.draft !== true
+  )
+);
+
+const { Content } = await render(meta);
+---
+
+<BaseLayout title={meta.data.title}>
+  <main>
+    <!-- 系列头图 / 视频 -->
+    {(meta.data.poster || meta.data.photos?.length) && (
+      <div class="relative w-full aspect-16/9 overflow-hidden bg-black">
+        {meta.data.poster && (
+          <img
+            src={meta.data.poster}
+            alt={meta.data.title}
+            class="w-full h-full object-cover"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        )}
+      </div>
+    )}
+
+    <div class="max-w-7xl mx-auto px-8">
+      <div class="mt-24 lg:mt-40"></div>
+
+      <header>
+        <p class="text-sm tracking-widest uppercase text-zinc-500">Series</p>
+        <h1 class="text-4xl md:text-8xl/24 uppercase font-bold mb-0 lg:mb-8 tracking-tighter">
+          {meta.data.title}
+        </h1>
+        {meta.data.subtitle && (
+          <p class="mt-4 font-serif text-xl text-zinc-500">{meta.data.subtitle}</p>
+        )}
+      </header>
+
+      {meta.data.video && (
+        <div class="mt-12">
+          <video
+            class="w-full rounded-lg"
+            controls
+            preload="none"
+            poster={meta.data.poster}
+          >
+            <source src={meta.data.video} type="video/mp4" />
+          </video>
+        </div>
+      )}
+
+      <!-- 系列简介正文 -->
+      <div class="mt-16 prose prose-neutral max-w-3xl">
+        <Content />
+      </div>
+
+      <!-- 分集列表 -->
+      <section class="mt-20 pb-24">
+        <h2 class="text-2xl md:text-4xl font-bold tracking-tight uppercase">
+          分集
+          <span class="text-base align-top tracking-normal ml-2">
+            {episodes.length}
+          </span>
+        </h2>
+
+        {episodes.length === 0 ? (
+          <p class="mt-6 text-zinc-500 font-serif">本系列还没有已发布的分集。</p>
+        ) : (
+          <ol class="mt-8 divide-y divide-zinc-200">
+            {episodes.map((ep) => (
+              <li>
+                <a
+                  href={`/project/series/${ep.id}`}
+                  class="group flex items-baseline gap-6 py-6 hover:bg-white transition-colors px-4 -mx-4 rounded-lg"
+                >
+                  <span class="text-sm text-zinc-400 tabular-nums w-10 shrink-0">
+                    {String(ep.data.seriesOrder ?? '–').padStart(2, '0')}
+                  </span>
+                  <span class="flex-1">
+                    <span class="block text-lg font-bold tracking-tight group-hover:underline">
+                      {ep.data.title}
+                    </span>
+                    {ep.data.description && (
+                      <span class="block mt-1 text-sm text-zinc-500">
+                        {ep.data.description}
+                      </span>
+                    )}
+                  </span>
+                  <span class="text-sm text-zinc-400 shrink-0" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </div>
+  </main>
+</BaseLayout>

@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { collectionsMeta } from '@/content/collections.config';
 import { getEntryPath } from '@/utils/getEntryPath';
+import { getSeriesName, getSeriesPath, sortEpisodes } from '@/utils/series';
 
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BlogPost from '@/components/entries/BlogPost.astro';
@@ -9,7 +10,38 @@ import { getSmartExcerpt } from '@/utils/getExcerpt';
 
 export const prerender = true;
 
-// Project 区：摄影 / 设计（aigc、novel 有作品后再加入）
+// === 置顶项目：系列（featured: true） ===
+const allSeries = await getCollection('series');
+const seriesList = allSeries
+  .filter((entry) => {
+    const parts = entry.id.split('/');
+    const isMeta = parts.length === 2 && parts[0] === parts[1];
+    return isMeta && entry.data.draft !== true;
+  })
+  .map((meta) => {
+    const name = getSeriesName(meta) ?? meta.data.title;
+    const episodes = sortEpisodes(
+      allSeries.filter(
+        (e) =>
+          getSeriesName(e) === name &&
+          e.id !== meta.id &&
+          e.data.draft !== true
+      )
+    );
+    return {
+      meta,
+      name,
+      href: getSeriesPath(name),
+      episodeCount: episodes.length,
+      latestEpisode: episodes[episodes.length - 1] ?? null,
+    };
+  })
+  .sort((a, b) => a.meta.data.featuredOrder - b.meta.data.featuredOrder);
+
+const pinned = seriesList.filter((s) => s.meta.data.featured === true);
+const unpinnedSeries = seriesList.filter((s) => s.meta.data.featured !== true);
+
+// === 普通项目：photography / design ===
 const projectCollections = ['photography', 'design'] as const;
 
 const sections = [];
@@ -48,6 +80,74 @@ for (const name of projectCollections) {
       <p class="font-serif">作品与项目：影像、设计，以及正在生长的东西。</p>
     </div>
 
+    <!-- 置顶项目：单列通栏 -->
+    {pinned.length > 0 && (
+      <section class="pt-12 lg:pt-20">
+        <h2 class="text-2xl md:text-4xl font-bold tracking-tight uppercase">Series</h2>
+        <div class="pt-8 flex flex-col gap-8">
+          {pinned.map((s) => (
+            <a
+              href={s.href}
+              class="group relative block w-full overflow-hidden rounded-xl bg-black aspect-21/9 min-h-[280px]"
+            >
+              {s.meta.data.poster && (
+                <img
+                  src={s.meta.data.poster}
+                  alt={s.meta.data.title}
+                  class="absolute inset-0 w-full h-full object-cover opacity-80 transition duration-500 group-hover:opacity-95 group-hover:scale-[1.02]"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent"></div>
+              <div class="relative z-10 h-full flex flex-col justify-end p-8 md:p-12">
+                <p class="text-xs tracking-widest uppercase text-white/60">
+                  Featured · {s.episodeCount} 集
+                </p>
+                <h3 class="mt-3 text-3xl md:text-5xl font-bold tracking-tighter text-white">
+                  {s.meta.data.title}
+                </h3>
+                {s.meta.data.subtitle && (
+                  <p class="mt-3 font-serif text-white/70 max-w-2xl">{s.meta.data.subtitle}</p>
+                )}
+                <span class="mt-6 text-sm text-white/80 group-hover:text-white">
+                  进入系列 <span aria-hidden="true">→</span>
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- 未置顶的系列（如有） -->
+    {unpinnedSeries.length > 0 && (
+      <section class="pt-12 lg:pt-20">
+        <div class="grid gap-8 sm:grid-cols-2">
+          {unpinnedSeries.map((s) => (
+            <a href={s.href} class="group block">
+              <div class="relative overflow-hidden aspect-16/9 bg-zinc-100">
+                {s.meta.data.poster && (
+                  <img
+                    src={s.meta.data.poster}
+                    alt={s.meta.data.title}
+                    class="w-full h-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+              </div>
+              <h3 class="mt-3 text-lg font-bold tracking-tight group-hover:underline">
+                {s.meta.data.title}
+              </h3>
+              <p class="mt-1 text-sm text-zinc-500">{s.episodeCount} 集</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- 普通项目：一行两列 -->
     {sections.map((section) => (
       <section class="pt-12 lg:pt-20">
         <div class="flex flex-row justify-between items-baseline">
