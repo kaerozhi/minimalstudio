@@ -3,7 +3,7 @@ title: "虎冢"
 date: 2026-12-21
 categories: [小说]
 tags: [短篇小说]
-description: "建议打开 Lana del Ray 的 Young and beautiful 配合着读。"
+description: "建议配合 Lana del Ray 的 Young and beautiful 一起食用。"
 # photos:   # 需要配图时才启用。切勿留空项：空项会被解析成 null，直接炸掉整个构建
 #   - https://media.kaerozhi.com/...
 ---
