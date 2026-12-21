@@ -7,7 +7,7 @@ description: "建议配合 Lana del Ray 的 Young and beautiful 一起食用。"
 # photos:   # 需要配图时才启用。切勿留空项：空项会被解析成 null，直接炸掉整个构建
 #   - https://media.kaerozhi.com/...
 ---
-## 01.
+## 1.
 
 秋风过境，群山起伏，草木摇曳，漾起一场无声的野火。
 
