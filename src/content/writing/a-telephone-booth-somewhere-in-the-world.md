@@ -3,6 +3,8 @@ title: "世界某处，一个电话亭"
 date: 2026-12-25
 categories: [小说]
 tags: [短篇小说]
+photos:
+  - https://media.kaerozhi.com/2026/12/39907ad407296538bd31be4007ad0dc1.png
 ---
 「据说这个世界上有一个电话亭。」
 
