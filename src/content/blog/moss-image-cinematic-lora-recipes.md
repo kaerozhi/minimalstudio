@@ -3,7 +3,7 @@ title: "Minimax H3 电影感基石，Moss Image 电影感 Lora 组合"
 date: 2026-12-25
 categories: [AI]
 tags: ["Moss Image", "Lora", 电影感]
-description: ""
+description: "一张好的参考图，可以决定一条视频的画质上限。"
 photos:
   - https://media.kaerozhi.com/2026/12/519f44bccb95d506b623a25fc275ec40.png
 ---
@@ -16,13 +16,14 @@ photos:
 
 所以这里有一个需要强调的因素就是：**参考图的质量**，这甚至是比工作流更靠前的变量，如果你有一张高质量的参考图，即使用 Minimax H3 官方提供的基础工作流，也可能输出不错的视频。
 
-我还记得刚下载 Minimax H3 的时候，正好有一名痴迷周慧敏小姐的群友，每天在群里发周小姐的图，我就随手出了一张，跑出来我的 Minimax H3 的初见杀：
+我还记得刚下载 Minimax H3 的时候，正好有一名痴迷周慧敏小姐的群友，每天在群里发周小姐的图，我就随手出了一张，跑出来我的 Minimax H3 初见杀：
 
-<video controls class="video">  
+<video controls class="video" poster="https://media.kaerozhi.com/2026/12/5cdfe0a2bd57d62565d9f0071ee82420.png">  
     <source src="https://media.kaerozhi.com/2026/12/1c3a6e1a84aa43966510702b8002762c.mp4" type="video/mp4">  
+    <img src="https://media.kaerozhi.com/2026/12/5cdfe0a2bd57d62565d9f0071ee82420.png" />
 </video>
 
-那个时候的我可谓一无所知，但回过头来看这条视频，却依然会被周小姐的笑颜击中。所以一条视频，除非你跑的步数太少，或者加速 lora 带来的损失太大，否则画质基本由参考图决定。
+那个时候的我对参数配置可谓一无所知（虽然现在知道的也不多），但回过头来看这条视频，却依然会被周小姐的笑颜击中。所以一条视频，除非你跑的步数太少，或者加速 lora 带来的损失太大，否则画质基本由参考图决定。
 
 其他方面，底模是基石，提示词和 Lora 决定演出效果，工作流更多是根据个人操作习惯来优化流程，以及挂载各种节点以提升出片效率。
 
@@ -75,6 +76,14 @@ photos:
 
 不过它有一个比较强的偏向，就是发型，如果不用提示词强调，那就会偏向蓬松的发型，发尾尤其是刘海一定会微卷。如果我们做人物资产需要直发造型，那就有一点讨厌了。这时候我倾向降低权重或者干脆关掉。
 
+MJCN 对发型的影响可参考：
+
+![未挂载 MJCN](https://media.kaerozhi.com/2026/12/d346c0264020a12ec23e241a3c989718.png)
+
+![MJCN@0.5](https://media.kaerozhi.com/2026/12/f48b6b17e2be91c44342dc8748b0ab04.png)
+
+![MJCN@1.0](https://media.kaerozhi.com/2026/12/f191082a7f295a79344a4552fc69c49e.png)
+
 在我的组合里，MJCN 的默认权重是 0.5。
 
 CivitAI 下载地址：[https://civitai.red/models/2948991/midjourney-chinese-aesthetics-lora-or-mj?modelVersionId=3481446](https://civitai.red/models/2948991/midjourney-chinese-aesthetics-lora-or-mj?modelVersionId=3481446)
@@ -93,38 +102,118 @@ Fever Dream 在 B 站上的知名度应该不低了，这里就从简略过。
 
 第一组：
 
-![https://media.kaerozhi.com/2026/12/40c87b56263892dbda362c5aa3455e6c.png](https://media.kaerozhi.com/2026/12/40c87b56263892dbda362c5aa3455e6c.png)
+![waxa Cinematic Style v2](https://media.kaerozhi.com/2026/12/40c87b56263892dbda362c5aa3455e6c.png)
 
-![https://media.kaerozhi.com/2026/12/a0cf1be18a7518b738715d26e5951323.png](https://media.kaerozhi.com/2026/12/a0cf1be18a7518b738715d26e5951323.png)
+![MJCN](https://media.kaerozhi.com/2026/12/a0cf1be18a7518b738715d26e5951323.png)
 
-![https://media.kaerozhi.com/2026/12/84a555bee7a05eb1201d3885b58bf6eb.png](https://media.kaerozhi.com/2026/12/84a555bee7a05eb1201d3885b58bf6eb.png)
+![Fever Dream](https://media.kaerozhi.com/2026/12/84a555bee7a05eb1201d3885b58bf6eb.png)
 
 第二组，这里 Fever Dream 复古画质比较明显：
 
-![https://media.kaerozhi.com/2026/12/faa1e91782c2a0ca92dea6734a0aa1c5.png](https://media.kaerozhi.com/2026/12/faa1e91782c2a0ca92dea6734a0aa1c5.png)
+![waxa Cinematic Style v2](https://media.kaerozhi.com/2026/12/faa1e91782c2a0ca92dea6734a0aa1c5.png)
 
-![https://media.kaerozhi.com/2026/12/c7ceab23beddd05fe75177e64a059d08.png](https://media.kaerozhi.com/2026/12/c7ceab23beddd05fe75177e64a059d08.png)
+![MJCN](https://media.kaerozhi.com/2026/12/c7ceab23beddd05fe75177e64a059d08.png)
 
-![https://media.kaerozhi.com/2026/12/00ecfcf74f07a7085cf23daf88fd50f6.png](https://media.kaerozhi.com/2026/12/00ecfcf74f07a7085cf23daf88fd50f6.png)
+![Fever Dream](https://media.kaerozhi.com/2026/12/00ecfcf74f07a7085cf23daf88fd50f6.png)
 
 第三组，可以看出 waxa Cinematic 对戏剧性光源的强化：
 
-![https://media.kaerozhi.com/2026/12/cbf75d68860489d8690d2386a3138cd1.png](https://media.kaerozhi.com/2026/12/cbf75d68860489d8690d2386a3138cd1.png)
+![waxa Cinematic Style v2](https://media.kaerozhi.com/2026/12/cbf75d68860489d8690d2386a3138cd1.png)
 
-![https://media.kaerozhi.com/2026/12/549a1d2346418328e22faeedf2702eb3.png](https://media.kaerozhi.com/2026/12/549a1d2346418328e22faeedf2702eb3.png)
+![MJCN](https://media.kaerozhi.com/2026/12/549a1d2346418328e22faeedf2702eb3.png)
 
-![https://media.kaerozhi.com/2026/12/6eeba324d2f85a3db016e4ed15b670e6.png](https://media.kaerozhi.com/2026/12/6eeba324d2f85a3db016e4ed15b670e6.png)
+![Fever Dream](https://media.kaerozhi.com/2026/12/6eeba324d2f85a3db016e4ed15b670e6.png)
 
 第四组，这里 waxa Cinematic 的饱和度已经溢出到天际：
 
-![https://media.kaerozhi.com/2026/12/05e3ef830e8da4d9f7808221566d4676.png](https://media.kaerozhi.com/2026/12/05e3ef830e8da4d9f7808221566d4676.png)
+![waxa Cinematic Style v2](https://media.kaerozhi.com/2026/12/05e3ef830e8da4d9f7808221566d4676.png)
 
-![https://media.kaerozhi.com/2026/12/519f44bccb95d506b623a25fc275ec40.png](https://media.kaerozhi.com/2026/12/519f44bccb95d506b623a25fc275ec40.png)
+![MJCN](https://media.kaerozhi.com/2026/12/519f44bccb95d506b623a25fc275ec40.png)
 
-![https://media.kaerozhi.com/2026/12/8478d1366a30fc32b760ac63604cc6c4.png](https://media.kaerozhi.com/2026/12/8478d1366a30fc32b760ac63604cc6c4.png)
+![Fever Dream](https://media.kaerozhi.com/2026/12/8478d1366a30fc32b760ac63604cc6c4.png)
 
 可以看出 MJCN 其实是三者之中最均衡的一个，但是对电影感特别重要的戏剧性光影，可能还是需要 waxa Cinematic 来主导。
 
 当然，每个人的偏好不同，灵活搭配三者的权重，调教出自己最理想的风格就好。根据题材，我也会随意加入其他 Lora，比如赛博朋克题材，没有相关 Lora 确实很难完美表现。
 
-## Lora 组合的
+## 电影感 Lora 组合的效果对比
+
+下面就开始样图对比，一组是默认仅挂载加速 Lora，另外一组挂载电影感 Lora 组合，看看有没有立竿见影的效果。大部分都锁定了 Seed，其他参数完全一致，不过最早跑的批次没注意锁定，但数量太多也懒得重跑了，随机 Seed 主要是构图会变化比较大，但风格的差异还是很容易看出来的。
+
+第一组：
+
+![默认仅加速](https://media.kaerozhi.com/2026/12/b4e9656032c573ca2feb71d83c942018.png)
+
+![挂载电影感 Lora 组合](https://media.kaerozhi.com/2026/12/09c95caf6d2b28b2d4641ff42a64a67c.png)
+
+第二组：
+
+![默认仅加速](https://media.kaerozhi.com/2026/12/8b1bdfb5fff6706b37706e0309851120.png)
+
+![挂载电影感 Lora 组合](https://media.kaerozhi.com/2026/12/9fe358e684fb8d97851863a88f4427ad.png)
+
+第三组：
+
+![默认仅加速](https://media.kaerozhi.com/2026/12/d04de37c2fcb4c03277d536bd7f1065d.png)
+
+![挂载电影感 Lora 组合](https://media.kaerozhi.com/2026/12/c4a07b8c5e3ff62bc5d6df3a71e26557.png)
+
+第四组：
+
+![默认仅加速](https://media.kaerozhi.com/2026/12/62d52e20bcf7715f493c668be1943b33.png)
+
+![挂载电影感 Lora 组合](https://media.kaerozhi.com/2026/12/e0b7a6c06a9bdd9b9ca7da416fe9a3ac.png)
+
+第五组：
+
+![默认仅加速](https://media.kaerozhi.com/2026/12/c99ec913bf0a4c56ce879012e4cd392e.png)
+
+![挂载电影感 Lora 组合](https://media.kaerozhi.com/2026/12/07f405d020a11ebe74a7c0b191afb027.png)
+
+不能说加入电影感组合的图就一定比原图好，比如芦苇白鹤的那张，原图更有国画那种空旷萧瑟的留白韵味，但挂载电影感 Lora 之后，所有图的配色、光影甚至构图都发生了微妙的变化，电影那种油润的氛围感油然而生。
+
+## 高质量角色 Lora 的必要性
+
+不过有一个问题却不是光靠电影感 Lora 就能解决的，那就是人物 AI 脸的问题。所以我一直很推荐去下一点人物 lora 或者说脸模，可以很好地规避通用 AI 脸的问题——毕竟有些脸真是一眼 AI，毕竟刷到的机率太大了。
+
+我自己就屯了很多脸模，但因为涉及到明星或者网红，所以没办法在这里分享。我的做法一般是用两到三个脸模融合，调配不同的权重以取得和谐的搭配。但融太多可能会崩，所以除了 lora 本身的素质要好意外，lora 之间的相性也有微妙的适配性。
+
+这里同样展示几组样图，以体现角色 lora 带来的改变：
+
+第一组：
+
+![默认仅加速](https://media.kaerozhi.com/2026/12/fe03692a37ef41771d2b94bd8990c68d.png)
+
+![挂载电影感组合](https://media.kaerozhi.com/2026/12/ffd2b8d49c0ca82228860605c754d327.png)
+
+![挂载脸模](https://media.kaerozhi.com/2026/12/b17d04f8a1b9229790a85678e12d8258.png)
+
+第二组：
+
+![默认仅加速，原提示词就是一张二次元插画，所以套用这套 lora 组合可以直接把二次元转换成真人写实风格](https://media.kaerozhi.com/2026/12/1a72adfc4bdbb27689e9aec5d36b24d4.png)
+
+![挂载电影感组合](https://media.kaerozhi.com/2026/12/1347f765e0ca958c0708acc1f3d5f5df.png)
+
+![挂载脸模](https://media.kaerozhi.com/2026/12/3e77b78496eeacb1a535ed2a3e028dc6.png)
+
+第三组：
+
+![默认仅加速](https://media.kaerozhi.com/2026/12/ec887bc9f03a564f703711b9e8b6dbee.png)
+
+![挂载电影感组合](https://media.kaerozhi.com/2026/12/e921450185daea3b99551a70327afdf5.png)
+
+![挂载脸模](https://media.kaerozhi.com/2026/12/a039127b39bb5f87b49c0d04b6cc4f0b.png)
+
+国内的[魔搭网](https://modelscope.cn/aigc/models?modelType=LoRA&tag=character-enhancement)上就有非常多的脸模可以下载，国外的 CivitAI 上也有不少，但政策要严格很多，只能发虚拟角色，不能发真人模型。大家可以上去翻翻看，总能找到自己喜欢的。
+
+Huggingface 上还有一个库，叫 [GirlsLike LoRA 模型库](https://huggingface.co/spaces/ifmylove2011/girlslike_lora_gallery)，可以直接人名索引，可能效率更高一点。
+
+如果你对国际明星更感兴趣，则有另一个定位相同的库，叫 [Mal's Models](https://huggingface.co/spaces/malcolmrey/browser)，这个库的优势是男女都有，也有部分东亚脸。
+
+---
+
+最后我在 Bilibili 发布了这篇文章的视频版，内容大致差不多，但讲解节奏稍有不同，毕竟文字版修改起来更简单，最后的定稿与最初的提纲稍稍有些不一样。
+
+[https://www.bilibili.com/video/BV1i9S8zHEpU/](https://www.bilibili.com/video/BV1i9S8zHEpU/)
+
+希望能对 AI 玩家有所帮助，以后也尽量多分享。
