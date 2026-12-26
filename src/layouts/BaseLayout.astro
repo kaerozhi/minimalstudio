@@ -3,6 +3,7 @@ import BaseHead from "@/components/BaseHead.astro";
 import Navigation from "@/components/global/Navibar.astro"
 import Footer from "@/components/global/Footer.astro"
 import MediaEnhancer from '@/components/MediaEnhancer.astro';
+import LinkCardEnhancer from '@/components/LinkCardEnhancer.astro';
 import { config } from "@/site.config";
 
 const { title, width } = Astro.props;
@@ -19,6 +20,7 @@ const { title, width } = Astro.props;
       <slot />     
 
       <MediaEnhancer />
+      <LinkCardEnhancer />
     </main>
     <Footer/>
 

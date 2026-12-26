@@ -1,0 +1,394 @@
+---
+/**
+ * LinkCardEnhancer.astro
+ * 自动识别正文里“单独成行的外部链接”，懒加载抓取预览图与元信息并渲染为横向预览卡片。
+ * 支持 Bilibili（含播放量/弹幕数）、YouTube 及通用 Open Graph 网页；抓取失败时无损回退原链接。
+ */
+---
+
+<style is:global>
+  .link-card {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    margin: 1.75rem auto;
+    border: 1px solid #e4e4e7;
+    border-radius: 12px;
+    background: #ffffff !important;
+    background-image: none !important;
+    overflow: hidden;
+    text-decoration: none !important;
+    color: inherit;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .link-card:hover {
+    border-color: #d4d4d8;
+    box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.1);
+    transform: translateY(-1px);
+  }
+
+  .link-card-media {
+    position: relative;
+    flex: 0 0 38%;
+    min-width: 180px;
+    max-width: 260px;
+    background: #f4f4f5;
+    overflow: hidden;
+  }
+
+  .link-card-media img {
+    width: 100%;
+    height: 100%;
+    min-height: 140px;
+    object-fit: cover;
+    display: block;
+    margin: 0 !important;
+    transition: transform 0.35s ease;
+  }
+
+  .link-card:hover .link-card-media img {
+    transform: scale(1.03);
+  }
+
+  .link-card-video-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .link-card-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .link-card-title {
+    font-size: 1.05rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: #18181b;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .link-card-desc {
+    margin-top: 6px;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #71717a;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  .link-card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.8rem;
+    color: #71717a;
+    line-height: 1.2;
+  }
+
+  .link-card-stat,
+  .link-card-site {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .link-card-stat svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    opacity: 0.8;
+  }
+
+  .link-card-favicon {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin: 0 !important;
+    object-fit: contain;
+  }
+
+  .link-card-domain {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .link-card {
+      flex-direction: column;
+    }
+    .link-card-media {
+      flex: none;
+      width: 100%;
+      max-width: none;
+      aspect-ratio: 16 / 9;
+    }
+    .link-card-media img {
+      min-height: 0;
+    }
+    .link-card-body {
+      padding: 14px 16px;
+    }
+  }
+</style>
+
+<script>
+  const LINK_MARKER = 'data-link-card-processed';
+  const FILE_EXT_RE = /\.(?:png|jpe?g|gif|webp|avif|svg|mp4|webm|mov|mp3|wav|pdf|zip|rar|7z|tar|gz|json|safetensors|ckpt|pt|exe|dmg)$/i;
+  const previewCache = new Map();
+
+  function formatCount(n) {
+    if (typeof n !== 'number' || Number.isNaN(n)) return '0';
+    if (n >= 10000) return `${(n / 10000).toFixed(1).replace(/\.0$/, '')}万`;
+    return String(n);
+  }
+
+  function isStandaloneLinkParagraph(p) {
+    if (!p || p.hasAttribute(LINK_MARKER)) return null;
+    if (p.closest('.not-prose, blockquote, li, pre, code, table')) return null;
+
+    const meaningfulNodes = Array.from(p.childNodes).filter(node => {
+      if (node.nodeType === Node.TEXT_NODE) return node.textContent.trim() !== '';
+      return node.nodeType === Node.ELEMENT_NODE;
+    });
+
+    if (meaningfulNodes.length !== 1) return null;
+    const onlyEl = meaningfulNodes[0];
+    if (onlyEl.nodeType !== Node.ELEMENT_NODE || onlyEl.tagName !== 'A') return null;
+
+    const href = (onlyEl.getAttribute('href') || '').trim();
+    const text = (onlyEl.textContent || '').trim();
+    if (!/^https?:\/\//i.test(href)) return null;
+
+    // 仅当链接文本本身就是 URL（裸链接或 [https://...](https://...)）时自动转卡片
+    if (!/^https?:\/\//i.test(text)) return null;
+
+    // 排除直接文件下载链接
+    try {
+      const parsed = new URL(href);
+      if (FILE_EXT_RE.test(parsed.pathname)) return null;
+    } catch {
+      return null;
+    }
+
+    return { paragraph: p, anchor: onlyEl, href };
+  }
+
+  async function fetchPreview(href) {
+    if (previewCache.has(href)) return previewCache.get(href);
+
+    const cacheKey = `link-preview:v1:${href}`;
+    try {
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        previewCache.set(href, parsed);
+        return parsed;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    try {
+      const res = await fetch(`/api/link-preview?url=${encodeURIComponent(href)}`);
+      if (!res.ok) {
+        previewCache.set(href, null);
+        return null;
+      }
+      const data = await res.json();
+      if (!data || !data.title) {
+        previewCache.set(href, null);
+        return null;
+      }
+      previewCache.set(href, data);
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify(data));
+      } catch {
+        // ignore quota errors
+      }
+      return data;
+    } catch {
+      previewCache.set(href, null);
+      return null;
+    }
+  }
+
+  function buildLinkCard(data) {
+    const card = document.createElement('a');
+    card.className = 'link-card not-prose';
+    card.href = data.url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+
+    if (data.image) {
+      const media = document.createElement('div');
+      media.className = 'link-card-media';
+
+      const img = document.createElement('img');
+      img.src = data.image;
+      img.alt = data.title || '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.referrerPolicy = 'no-referrer';
+      img.setAttribute('data-media-enhanced', 'true');
+      img.addEventListener('error', () => {
+        media.remove();
+      }, { once: true });
+
+      media.appendChild(img);
+
+      if (data.type === 'bilibili' || data.type === 'video') {
+        const badge = document.createElement('span');
+        badge.className = 'link-card-video-badge';
+        badge.setAttribute('aria-hidden', 'true');
+        badge.innerHTML =
+          '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>';
+        media.appendChild(badge);
+      }
+
+      card.appendChild(media);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'link-card-body';
+
+    const header = document.createElement('div');
+    const titleEl = document.createElement('div');
+    titleEl.className = 'link-card-title';
+    titleEl.textContent = data.title;
+    header.appendChild(titleEl);
+
+    if (data.description) {
+      const descEl = document.createElement('div');
+      descEl.className = 'link-card-desc';
+      descEl.textContent = data.description;
+      header.appendChild(descEl);
+    }
+    body.appendChild(header);
+
+    const meta = document.createElement('div');
+    meta.className = 'link-card-meta';
+
+    if (data.type === 'bilibili' && data.stats && typeof data.stats.view === 'number') {
+      const viewStat = document.createElement('span');
+      viewStat.className = 'link-card-stat';
+      viewStat.innerHTML =
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><polygon points="10 9 15.5 12 10 15 10 9" fill="currentColor" stroke="none"/></svg><span>${formatCount(data.stats.view)}</span>`;
+      meta.appendChild(viewStat);
+
+      if (typeof data.stats.danmaku === 'number') {
+        const dmStat = document.createElement('span');
+        dmStat.className = 'link-card-stat';
+        dmStat.innerHTML =
+          `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><line x1="7" y1="9.5" x2="13" y2="9.5"/><line x1="7" y1="14.5" x2="17" y2="14.5"/></svg><span>${formatCount(data.stats.danmaku)}</span>`;
+        meta.appendChild(dmStat);
+      }
+    } else {
+      const site = document.createElement('span');
+      site.className = 'link-card-site';
+      if (data.favicon) {
+        const icon = document.createElement('img');
+        icon.className = 'link-card-favicon';
+        icon.src = data.favicon;
+        icon.alt = '';
+        icon.loading = 'lazy';
+        icon.referrerPolicy = 'no-referrer';
+        icon.setAttribute('data-media-enhanced', 'true');
+        icon.addEventListener('error', () => icon.remove(), { once: true });
+        site.appendChild(icon);
+      }
+      const domain = document.createElement('span');
+      domain.className = 'link-card-domain';
+      let fallbackHost = '';
+      try {
+        fallbackHost = new URL(data.url).hostname.replace(/^www\./, '');
+      } catch {
+        fallbackHost = data.url;
+      }
+      domain.textContent = data.siteName || fallbackHost;
+      site.appendChild(domain);
+      meta.appendChild(site);
+    }
+
+    body.appendChild(meta);
+    card.appendChild(body);
+    return card;
+  }
+
+  function initLinkCards() {
+    const candidates = [];
+    document.querySelectorAll('.prose p').forEach(p => {
+      const match = isStandaloneLinkParagraph(p);
+      if (match) {
+        p.setAttribute(LINK_MARKER, 'pending');
+        candidates.push(match);
+      }
+    });
+
+    if (candidates.length === 0) return;
+
+    const hydrate = async ({ paragraph, href }) => {
+      if (!paragraph.isConnected) return;
+      const data = await fetchPreview(href);
+      if (!data || !paragraph.isConnected) {
+        paragraph.setAttribute(LINK_MARKER, 'fallback');
+        return;
+      }
+      const card = buildLinkCard(data);
+      paragraph.replaceWith(card);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const target = entry.target;
+            observer.unobserve(target);
+            const item = candidates.find(c => c.paragraph === target);
+            if (item) hydrate(item);
+          });
+        },
+        { rootMargin: '250px 0px' }
+      );
+      candidates.forEach(c => observer.observe(c.paragraph));
+    } else {
+      candidates.forEach(c => hydrate(c));
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLinkCards);
+  } else {
+    initLinkCards();
+  }
+  document.addEventListener('astro:page-load', initLinkCards);
+</script>

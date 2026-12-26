@@ -358,7 +358,7 @@
     // --- 4. 处理单图 ---
     document.querySelectorAll('.prose img').forEach(img => {
       if (img.hasAttribute(MARKER)) return;
-      if (img.closest('.media-album-container, .media-gallery-masonry, .media-slider-container, .media-slider-wrapper')) {
+      if (img.closest('.media-album-container, .media-gallery-masonry, .media-slider-container, .media-slider-wrapper, .link-card')) {
         return;
       }
 
