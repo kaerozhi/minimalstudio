@@ -7,7 +7,7 @@
 
 <style is:global>
   /* --- 0. 基础：解决 Markdown 标签干扰 --- */
-  .media-album-container p, 
+  .media-album-container p,
   .media-gallery-masonry p,
   .media-slider-container p { display: contents !important; }
 
@@ -23,6 +23,7 @@
     flex-grow: 1;
     position: relative;
     overflow: hidden;
+    min-width: 0;
   }
   .album-item img {
     width: 100% !important;
@@ -32,20 +33,36 @@
     margin: 0 !important;
   }
 
-  /* --- 2. Masonry Gallery: 两列瀑布流 --- */
+  /* --- 2. Masonry Gallery: 两列网格 --- */
   .media-gallery-masonry {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 40px 30px;
     margin: 2.5rem auto;
+    width: 100%;
     align-items: start;
   }
-  .masonry-item { display: flex; flex-direction: column; }
-  .masonry-item img { width: 100%; height: auto; display: block; margin: 0 !important; }
+  .masonry-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .masonry-item .pswp-link {
+    display: block;
+    width: 100%;
+  }
+  .masonry-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 !important;
+  }
   .masonry-caption {
     margin-top: 12px;
     font-size: 0.85rem;
     color: #71717a;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   /* --- 3. Single Image: 文章正文单图 --- */
@@ -60,13 +77,61 @@
     margin-top: 12px;
     font-size: 0.85rem;
     color: #71717a;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   /* --- 4. Slider: 图片在上文字在下 --- */
-  .media-slider-wrapper { margin: 3.5rem auto; display: flex; flex-direction: column; }
-  .media-slider-container { width: 100%; order: 1; overflow: hidden; position: relative; }
+  .media-slider-wrapper {
+    margin: 3.5rem auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .media-slider-container {
+    width: 100%;
+    order: 1;
+    overflow: hidden;
+    position: relative;
+    --swiper-navigation-color: #ffffff;
+    --swiper-navigation-size: 28px;
+    --swiper-pagination-color: #18181b;
+  }
+  .media-slider-container .swiper-slide {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .media-slider-container .swiper-slide .pswp-link {
+    display: block;
+    width: 100%;
+  }
+  .media-slider-container .swiper-slide img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto !important;
+  }
+  .media-slider-container .swiper-button-prev,
+  .media-slider-container .swiper-button-next {
+    width: 40px;
+    height: 40px;
+    border-radius: 9999px;
+    background: rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(4px);
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+  }
+  .media-slider-container .swiper-button-prev:hover,
+  .media-slider-container .swiper-button-next:hover {
+    background: rgba(0, 0, 0, 0.6);
+  }
   .slider-footer { order: 2; margin-top: 0.5em; text-align: center; }
-  .slider-caption-text { font-size: 0.95rem; color: #3f3f46; min-height: 1.2em; }
+  .slider-caption-text {
+    font-size: 0.95rem;
+    color: #3f3f46;
+    min-height: 1.2em;
+    overflow-wrap: anywhere;
+  }
   .swiper-pagination-custom { margin-top: 12px; }
 
   /* Lightbox 底部文字 */
@@ -80,7 +145,7 @@
   }
 
   @media (max-width: 768px) {
-    .media-gallery-masonry { grid-template-columns: 1fr; }
+    .media-gallery-masonry { grid-template-columns: minmax(0, 1fr); }
     .album-item { flex-basis: 100% !important; }
   }
 </style>
@@ -94,29 +159,52 @@
   import 'swiper/css/navigation';
   import 'swiper/css/pagination';
 
+  let activeLightbox = null;
+
+  function getCleanCaption(img) {
+    const alt = (img?.alt || '').trim();
+    if (!alt) return '';
+    // 避免把直接粘贴的图片 URL 渲染成图注
+    if (/^https?:\/\//i.test(alt) || alt === (img.getAttribute('src') || '').trim()) {
+      return '';
+    }
+    return alt;
+  }
+
+  function cleanupEmptyParagraphs(container) {
+    container.querySelectorAll('p').forEach(p => {
+      if (p.children.length === 0 && p.textContent.trim() === '') {
+        p.remove();
+      }
+    });
+  }
+
   function initMediaSystem() {
     const MARKER = 'data-media-enhanced';
 
     // 安全防御包装灯箱
     function wrapLightbox(img, parent) {
       if (!img || img.hasAttribute(MARKER)) return;
-      
+
       const parentNode = img.parentNode;
       if (!parentNode) return; // 容错防御：缺失父级节点时跳过，避免 insertBefore 崩溃
 
       const a = document.createElement('a');
       a.className = 'pswp-link';
       a.href = img.src;
-      
+
       const updateSize = () => {
         a.dataset.pswpWidth = (img.naturalWidth || 1200).toString();
         a.dataset.pswpHeight = (img.naturalHeight || 800).toString();
       };
-      if (img.complete) updateSize(); else img.onload = updateSize;
-      
-      a.dataset.caption = img.alt || "";
+      updateSize();
+      if (!(img.complete && img.naturalWidth > 0)) {
+        img.addEventListener('load', updateSize, { once: true });
+      }
+
+      a.dataset.caption = getCleanCaption(img);
       img.setAttribute(MARKER, 'true');
-      
+
       // 安全插入节点
       parentNode.insertBefore(a, img);
       a.appendChild(img);
@@ -126,75 +214,105 @@
     }
 
     // --- 1. 处理 Album ---
-    document.querySelectorAll('.media-album-container img').forEach(img => {
-      if (img.hasAttribute(MARKER)) return;
-      const container = img.closest('.media-album-container');
-      if (!container) return;
+    document.querySelectorAll('.media-album-container').forEach(container => {
+      const images = Array.from(container.querySelectorAll('img'));
+      images.forEach(img => {
+        if (img.hasAttribute(MARKER)) return;
 
-      const item = document.createElement('div');
-      item.className = 'album-item';
-      
-      // 懒加载图片在进入视口前拿不到 naturalWidth，先给一个占位比例，
-      // 否则 flex 项会因为没有 flex-basis 而塌陷成 0 宽。
-      item.style.flexGrow = '1';
-      item.style.flexBasis = '280px';
+        const item = document.createElement('div');
+        item.className = 'album-item';
 
-      const setStyles = () => {
-        const ratio = (img.naturalWidth / img.naturalHeight) || 1.5;
-        item.style.flexGrow = ratio.toString();
-        item.style.flexBasis = (ratio * 280) + 'px';
+        // 懒加载图片在进入视口前拿不到 naturalWidth，先给一个占位比例，
+        // 并立即同步包入 item 和 MARKER，避免被后续“单图处理”劫持。
+        item.style.flexGrow = '1';
+        item.style.flexBasis = '280px';
+
+        container.appendChild(item);
         wrapLightbox(img, item);
-      };
 
-      container.appendChild(item);
-      if (img.complete) setStyles(); else img.onload = setStyles;
+        const updateRatio = () => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            const ratio = img.naturalWidth / img.naturalHeight;
+            item.style.flexGrow = ratio.toString();
+            item.style.flexBasis = (ratio * 280) + 'px';
+          }
+        };
+
+        if (img.complete && img.naturalWidth > 0) {
+          updateRatio();
+        } else {
+          img.addEventListener('load', updateRatio, { once: true });
+        }
+      });
+      cleanupEmptyParagraphs(container);
     });
 
     // --- 2. 处理 Masonry ---
-    document.querySelectorAll('.media-gallery-masonry img').forEach(img => {
-      if (img.hasAttribute(MARKER)) return;
-      const container = img.closest('.media-gallery-masonry');
-      if (!container) return;
+    document.querySelectorAll('.media-gallery-masonry').forEach(container => {
+      const images = Array.from(container.querySelectorAll('img'));
+      images.forEach(img => {
+        if (img.hasAttribute(MARKER)) return;
 
-      const item = document.createElement('div');
-      item.className = 'masonry-item';
-      
-      const cap = document.createElement('div');
-      cap.className = 'masonry-caption';
-      cap.innerText = img.alt || "";
-      
-      container.appendChild(item);
-      wrapLightbox(img, item);
-      item.appendChild(cap);
+        const item = document.createElement('div');
+        item.className = 'masonry-item';
+
+        container.appendChild(item);
+        wrapLightbox(img, item);
+
+        const captionText = getCleanCaption(img);
+        if (captionText) {
+          const cap = document.createElement('div');
+          cap.className = 'masonry-caption';
+          cap.innerText = captionText;
+          item.appendChild(cap);
+        }
+      });
+      cleanupEmptyParagraphs(container);
     });
 
     // --- 3. 处理 Slider ---
     document.querySelectorAll('.media-slider-container').forEach(el => {
       if (el.classList.contains('swiper-initialized')) return;
-      
+
       const parentNode = el.parentNode;
       if (!parentNode) return;
 
+      const images = Array.from(el.querySelectorAll('img'));
+      if (images.length === 0) return;
+
       const wrapper = document.createElement('div');
-      wrapper.className = 'media-slider-wrapper';
+      wrapper.className = 'media-slider-wrapper not-prose';
       parentNode.insertBefore(wrapper, el);
       wrapper.appendChild(el);
 
-      const images = Array.from(el.querySelectorAll('img'));
       const swiperWrapper = document.createElement('div');
       swiperWrapper.className = 'swiper-wrapper';
-      
+
+      const captions = [];
       images.forEach(img => {
+        const caption = getCleanCaption(img);
+        captions.push(caption);
+
         const slide = document.createElement('div');
         slide.className = 'swiper-slide';
+
         const a = document.createElement('a');
         a.className = 'pswp-link';
         a.href = img.src;
-        a.dataset.pswpWidth = (img.naturalWidth || 1200).toString();
-        a.dataset.pswpHeight = (img.naturalHeight || 800).toString();
-        a.dataset.caption = img.alt || "";
+        a.dataset.caption = caption;
+
         const newImg = img.cloneNode(true);
         newImg.setAttribute(MARKER, 'true');
+
+        const updateSize = () => {
+          a.dataset.pswpWidth = (newImg.naturalWidth || 1200).toString();
+          a.dataset.pswpHeight = (newImg.naturalHeight || 800).toString();
+        };
+        updateSize();
+        if (!(newImg.complete && newImg.naturalWidth > 0)) {
+          newImg.addEventListener('load', updateSize, { once: true });
+        }
+
         a.appendChild(newImg);
         slide.appendChild(a);
         swiperWrapper.appendChild(slide);
@@ -203,19 +321,35 @@
       el.innerHTML = '';
       el.appendChild(swiperWrapper);
 
+      let navConfig = false;
+      if (images.length > 1) {
+        const prevBtn = document.createElement('div');
+        prevBtn.className = 'swiper-button-prev';
+        const nextBtn = document.createElement('div');
+        nextBtn.className = 'swiper-button-next';
+        el.appendChild(prevBtn);
+        el.appendChild(nextBtn);
+        navConfig = { nextEl: nextBtn, prevEl: prevBtn };
+      }
+
       const footer = document.createElement('div');
       footer.className = 'slider-footer';
       footer.innerHTML = `<div class="slider-caption-text"></div><div class="swiper-pagination-custom"></div>`;
       wrapper.appendChild(footer);
 
+      const captionEl = footer.querySelector('.slider-caption-text');
+      const updateCaption = (s) => {
+        if (captionEl) captionEl.innerText = captions[s.realIndex] || '';
+      };
+
       new Swiper(el, {
         modules: [Navigation, Pagination, Autoplay],
-        loop: true,
-        navigation: true,
+        loop: images.length > 1,
+        navigation: navConfig,
         pagination: { el: footer.querySelector('.swiper-pagination-custom'), clickable: true },
         on: {
-          init: (s) => { footer.querySelector('.slider-caption-text').innerText = images[s.realIndex]?.alt || ""; },
-          slideChange: (s) => { footer.querySelector('.slider-caption-text').innerText = images[s.realIndex]?.alt || ""; }
+          init: updateCaption,
+          slideChange: updateCaption
         }
       });
       el.querySelectorAll('img').forEach(i => i.setAttribute(MARKER, 'true'));
@@ -224,7 +358,10 @@
     // --- 4. 处理单图 ---
     document.querySelectorAll('.prose img').forEach(img => {
       if (img.hasAttribute(MARKER)) return;
-      
+      if (img.closest('.media-album-container, .media-gallery-masonry, .media-slider-container, .media-slider-wrapper')) {
+        return;
+      }
+
       const parentP = img.closest('p');
       const target = parentP || img;
       const targetParent = target.parentNode;
@@ -233,40 +370,50 @@
 
       const container = document.createElement('div');
       container.className = 'single-image-container not-prose';
-      
+
       targetParent.insertBefore(container, target);
       wrapLightbox(img, container);
-      
-      if (img.alt) {
+
+      const captionText = getCleanCaption(img);
+      if (captionText) {
         const cap = document.createElement('div');
         cap.className = 'single-image-caption';
-        cap.innerText = img.alt;
+        cap.innerText = captionText;
         container.appendChild(cap);
       }
-      if (parentP && parentP.innerText.trim() === "") parentP.remove();
+      if (parentP && parentP.children.length === 0 && parentP.innerText.trim() === '') parentP.remove();
     });
 
     // --- 5. 初始化 PhotoSwipe ---
-    const lightbox = new PhotoSwipeLightbox({
-      gallery: '.prose',
-      children: '.pswp-link',
-      pswpModule: () => import('photoswipe')
-    });
-    lightbox.on('uiRegister', function() {
-      lightbox.pswp.ui.registerElement({
-        name: 'custom-caption',
-        order: 9,
-        tagName: 'div',
-        alignment: 'bottom',
-        onInit: (el, pswp) => {
-          pswp.on('change', () => {
-            const curr = pswp.currSlide.data.element;
-            el.innerHTML = curr ? curr.dataset.caption : '';
-          });
-        }
+    if (activeLightbox) {
+      activeLightbox.destroy();
+      activeLightbox = null;
+    }
+    if (document.querySelector('.prose .pswp-link')) {
+      const lightbox = new PhotoSwipeLightbox({
+        gallery: '.prose',
+        children: '.pswp-link',
+        pswpModule: () => import('photoswipe')
       });
-    });
-    lightbox.init();
+      lightbox.on('uiRegister', function() {
+        lightbox.pswp.ui.registerElement({
+          name: 'custom-caption',
+          order: 9,
+          tagName: 'div',
+          alignment: 'bottom',
+          onInit: (el, pswp) => {
+            pswp.on('change', () => {
+              const curr = pswp.currSlide.data.element;
+              const cap = curr ? curr.dataset.caption : '';
+              el.innerText = cap || '';
+              el.style.display = cap ? '' : 'none';
+            });
+          }
+        });
+      });
+      lightbox.init();
+      activeLightbox = lightbox;
+    }
   }
 
   // 防重复挂载执行：仅依赖 Astro View Transitions 页面加载事件或普通 DOM 就绪
