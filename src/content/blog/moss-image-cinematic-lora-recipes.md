@@ -64,7 +64,9 @@ photos:
 ![https://media.kaerozhi.com/2026/12/0c6a0bb04fbecf31e727834dd6527e9d.png](https://media.kaerozhi.com/2026/12/0c6a0bb04fbecf31e727834dd6527e9d.png)
 :::
 
-有条件可以直接 CivitAI 下载：[https://civitai.red/models/3051657/waxa-cinematic-style](https://civitai.red/models/3051657/waxa-cinematic-style)
+有条件可以直接 CivitAI 下载：
+
+[https://civitai.red/models/3051657/waxa-cinematic-style](https://civitai.red/models/3051657/waxa-cinematic-style)
 
 ## MidJourney Chinese Aesthetics | MJCN 中式美学
 
@@ -86,7 +88,9 @@ MJCN 对发型的影响可参考：
 
 在我的组合里，MJCN 的默认权重是 0.5。
 
-CivitAI 下载地址：[https://civitai.red/models/2948991/midjourney-chinese-aesthetics-lora-or-mj?modelVersionId=3481446](https://civitai.red/models/2948991/midjourney-chinese-aesthetics-lora-or-mj?modelVersionId=3481446)
+CivitAI 下载地址：
+
+[https://civitai.red/models/2948991/midjourney-chinese-aesthetics-lora-or-mj?modelVersionId=3481446](https://civitai.red/models/2948991/midjourney-chinese-aesthetics-lora-or-mj?modelVersionId=3481446)
 
 ## Fever Dream Mood
 
