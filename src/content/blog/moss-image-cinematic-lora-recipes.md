@@ -38,6 +38,9 @@ photos:
 
 我用的加速 Lora 是 `lodestones-8-steps-dmd2-lora.safetensors`，另外还有一个快速出图的四步 Lora 备选 `moss_sft_4step_chk60000_rank_64_lora_comfyui.safetensors`。不过四步的品质毕竟有损失，八步慢一些，但对我来说是效率与品质的平衡之选。
 
+如果你对我的 Moss 工作流感兴趣，可以
+[点击直接下载](https://media.kaerozhi.com/2026/12/f726e013c7d6e1d0425ef1e3cf370448.json)。
+
 我的电影感 Lora 配方主要是以下三个：
 
 ## waxa Cinematic Style v2
@@ -91,27 +94,37 @@ Fever Dream 在 B 站上的知名度应该不低了，这里就从简略过。
 第一组：
 
 ![https://media.kaerozhi.com/2026/12/40c87b56263892dbda362c5aa3455e6c.png](https://media.kaerozhi.com/2026/12/40c87b56263892dbda362c5aa3455e6c.png)
+
 ![https://media.kaerozhi.com/2026/12/a0cf1be18a7518b738715d26e5951323.png](https://media.kaerozhi.com/2026/12/a0cf1be18a7518b738715d26e5951323.png)
+
 ![https://media.kaerozhi.com/2026/12/84a555bee7a05eb1201d3885b58bf6eb.png](https://media.kaerozhi.com/2026/12/84a555bee7a05eb1201d3885b58bf6eb.png)
 
 第二组，这里 Fever Dream 复古画质比较明显：
 
 ![https://media.kaerozhi.com/2026/12/faa1e91782c2a0ca92dea6734a0aa1c5.png](https://media.kaerozhi.com/2026/12/faa1e91782c2a0ca92dea6734a0aa1c5.png)
+
 ![https://media.kaerozhi.com/2026/12/c7ceab23beddd05fe75177e64a059d08.png](https://media.kaerozhi.com/2026/12/c7ceab23beddd05fe75177e64a059d08.png)
+
 ![https://media.kaerozhi.com/2026/12/00ecfcf74f07a7085cf23daf88fd50f6.png](https://media.kaerozhi.com/2026/12/00ecfcf74f07a7085cf23daf88fd50f6.png)
 
 第三组，可以看出 waxa Cinematic 对戏剧性光源的强化：
 
 ![https://media.kaerozhi.com/2026/12/cbf75d68860489d8690d2386a3138cd1.png](https://media.kaerozhi.com/2026/12/cbf75d68860489d8690d2386a3138cd1.png)
+
 ![https://media.kaerozhi.com/2026/12/549a1d2346418328e22faeedf2702eb3.png](https://media.kaerozhi.com/2026/12/549a1d2346418328e22faeedf2702eb3.png)
+
 ![https://media.kaerozhi.com/2026/12/6eeba324d2f85a3db016e4ed15b670e6.png](https://media.kaerozhi.com/2026/12/6eeba324d2f85a3db016e4ed15b670e6.png)
 
 第四组，这里 waxa Cinematic 的饱和度已经溢出到天际：
 
 ![https://media.kaerozhi.com/2026/12/05e3ef830e8da4d9f7808221566d4676.png](https://media.kaerozhi.com/2026/12/05e3ef830e8da4d9f7808221566d4676.png)
+
 ![https://media.kaerozhi.com/2026/12/519f44bccb95d506b623a25fc275ec40.png](https://media.kaerozhi.com/2026/12/519f44bccb95d506b623a25fc275ec40.png)
+
 ![https://media.kaerozhi.com/2026/12/8478d1366a30fc32b760ac63604cc6c4.png](https://media.kaerozhi.com/2026/12/8478d1366a30fc32b760ac63604cc6c4.png)
 
-可以看出 MJCN 其实是三者之中最均衡的一个，但是对电影感特别重要的戏剧性光影，可能还是需要 waxa Cinematic 来主导。当然，每个人的偏好不同，灵活搭配三者的权重，调教出自己最理想的风格就好。
+可以看出 MJCN 其实是三者之中最均衡的一个，但是对电影感特别重要的戏剧性光影，可能还是需要 waxa Cinematic 来主导。
+
+当然，每个人的偏好不同，灵活搭配三者的权重，调教出自己最理想的风格就好。根据题材，我也会随意加入其他 Lora，比如赛博朋克题材，没有相关 Lora 确实很难完美表现。
 
 ## Lora 组合的
