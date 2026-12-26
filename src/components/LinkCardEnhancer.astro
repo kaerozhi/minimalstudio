@@ -202,6 +202,72 @@
     return { paragraph: p, anchor: onlyEl, href };
   }
 
+  function toHttps(url) {
+    if (!url) return '';
+    if (url.startsWith('//')) return `https:${url}`;
+    if (url.startsWith('http://')) return `https://${url.slice(7)}`;
+    return url;
+  }
+
+  // 直接走 B 站公开 JSONP 接口，绕开 Vercel 海外服务器 IP 被 B 站 412 风控拦截的问题
+  function fetchBilibiliViaJsonp(href) {
+    const bvMatch = href.match(/\b(BV[0-9A-Za-z]{10})\b/);
+    const avMatch = href.match(/\/video\/av(\d+)/i);
+    if (!bvMatch && !avMatch) return Promise.resolve(null);
+
+    return new Promise((resolve) => {
+      const cbName = `__biliPreviewCb_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const script = document.createElement('script');
+      let settled = false;
+
+      const cleanup = () => {
+        try { delete window[cbName]; } catch { window[cbName] = undefined; }
+        script.remove();
+      };
+
+      const finish = (val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        cleanup();
+        resolve(val);
+      };
+
+      const timer = setTimeout(() => finish(null), 5000);
+
+      window[cbName] = (json) => {
+        if (json?.code !== 0 || !json?.data) {
+          finish(null);
+          return;
+        }
+        const d = json.data;
+        const rawDesc = typeof d.desc === 'string' ? d.desc.replace(/\s+/g, ' ').trim() : '';
+        finish({
+          type: 'bilibili',
+          url: href,
+          title: d.title || href,
+          description: rawDesc === '-' ? '' : rawDesc,
+          image: toHttps(d.pic || ''),
+          siteName: '哔哩哔哩',
+          favicon: 'https://www.bilibili.com/favicon.ico',
+          stats: {
+            view: typeof d.stat?.view === 'number' ? d.stat.view : undefined,
+            danmaku: typeof d.stat?.danmaku === 'number' ? d.stat.danmaku : undefined,
+          },
+        });
+      };
+
+      const param = bvMatch
+        ? `bvid=${encodeURIComponent(bvMatch[1])}`
+        : `aid=${encodeURIComponent(avMatch[1])}`;
+      script.src = `https://api.bilibili.com/x/web-interface/view?${param}&jsonp=jsonp&callback=${cbName}`;
+      script.referrerPolicy = 'no-referrer';
+      script.async = true;
+      script.onerror = () => finish(null);
+      document.head.appendChild(script);
+    });
+  }
+
   async function fetchPreview(href) {
     if (previewCache.has(href)) return previewCache.get(href);
 
@@ -217,27 +283,37 @@
       // ignore storage errors
     }
 
-    try {
-      const res = await fetch(`/api/link-preview?url=${encodeURIComponent(href)}`);
-      if (!res.ok) {
-        previewCache.set(href, null);
-        return null;
-      }
-      const data = await res.json();
-      if (!data || !data.title) {
-        previewCache.set(href, null);
-        return null;
-      }
+    const saveCache = (data) => {
       previewCache.set(href, data);
-      try {
-        sessionStorage.setItem(cacheKey, JSON.stringify(data));
-      } catch {
-        // ignore quota errors
+      if (data) {
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify(data));
+        } catch {
+          // ignore quota errors
+        }
       }
       return data;
+    };
+
+    // B 站视频链接优先客户端 JSONP 直连（避免 Vercel 节点 IP 被风控），失败再回退服务端 API
+    try {
+      const host = new URL(href).hostname.toLowerCase();
+      if (host === 'bilibili.com' || host.endsWith('.bilibili.com')) {
+        const biliData = await fetchBilibiliViaJsonp(href);
+        if (biliData && biliData.title) return saveCache(biliData);
+      }
     } catch {
-      previewCache.set(href, null);
-      return null;
+      // fall through to server API
+    }
+
+    try {
+      const res = await fetch(`/api/link-preview?url=${encodeURIComponent(href)}`);
+      if (!res.ok) return saveCache(null);
+      const data = await res.json();
+      if (!data || !data.title) return saveCache(null);
+      return saveCache(data);
+    } catch {
+      return saveCache(null);
     }
   }
 
