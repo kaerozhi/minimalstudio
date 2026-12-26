@@ -1,12 +1,11 @@
 ---
 title: "Minimax H3 电影感基石，Moss Image 电影感 Lora 组合"
 date: 2026-12-25
-draft: true
 categories: [AI]
 tags: ["Moss Image", "Lora", 电影感]
 description: ""
-# photos:   # 需要配图时才启用。切勿留空项：空项会被解析成 null，直接炸掉整个构建
-#   - https://media.kaerozhi.com/...
+photos:
+  - https://media.kaerozhi.com/2026/12/519f44bccb95d506b623a25fc275ec40.png
 ---
 很多新手同学学习 AI 视频，会下意识地觉得 Minimax H3 的工作流最重要，其次是提示词，所以就经常看到大佬的视频后面一堆互动评论：
 
@@ -114,3 +113,5 @@ Fever Dream 在 B 站上的知名度应该不低了，这里就从简略过。
 ![https://media.kaerozhi.com/2026/12/8478d1366a30fc32b760ac63604cc6c4.png](https://media.kaerozhi.com/2026/12/8478d1366a30fc32b760ac63604cc6c4.png)
 
 可以看出 MJCN 其实是三者之中最均衡的一个，但是对电影感特别重要的戏剧性光影，可能还是需要 waxa Cinematic 来主导。当然，每个人的偏好不同，灵活搭配三者的权重，调教出自己最理想的风格就好。
+
+## Lora 组合的
