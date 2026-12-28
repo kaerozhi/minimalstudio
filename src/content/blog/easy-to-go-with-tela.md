@@ -67,9 +67,11 @@ photos:
 
 > **千万不要用 Tela 的默认配置！默认 6 步配置就是垃圾。**
 
-默认 6 步直出的画面非常糊、细节发虚，完全发挥不出 MiniMax H3 的实力。下面是我同一部短片《戏墨》用默认 6 步跑出来的废片，与换用 10 步裸跑后的对比：
+默认 6 步直出的画面非常糊、细节发虚，完全发挥不出 MiniMax H3 的实力。下面是我同一部短片《戏墨》用默认 6 步跑出来的废片，与换用 10 步裸跑后的原生画面对比：
 
-![反面案例：默认 6 步糊片 vs 10 步自定义 Sigma 裸跑对比](https://media.kaerozhi.com/2026/12/b9e5b63ee2656776805f33167686b344.png)
+![反面案例：Tela 默认 6 步配置直出（画面发虚、细节糊成一团）](https://media.kaerozhi.com/2026/12/f76e1b0f1bae840066f6c7a38b854d6c.jpg)
+
+![正面对比：同片《戏墨》换用 10 步自定义 Sigma 裸跑直出 1080p](https://media.kaerozhi.com/2026/12/95024185aa4c77f7b703312ae7369f6b.jpg)
 
 ### 1. 黄金裸跑配方与推荐底模
 
@@ -131,8 +133,6 @@ https://www.bilibili.com/video/BV1zcSjznEzw/
 https://www.bilibili.com/video/BV1o11ZzdEJV/
 
 古装剧情 · `官模 Fl2va + minimax_h3_flf2v_lora_v1`
-
-![三条 1080p 实测成片与 H3 小脸不糊真相](https://media.kaerozhi.com/2026/12/53f765d3afc35c043520ac9a4c0159a9.png)
 
 用下来**最大的爽点就是直出 1080p**。
 
