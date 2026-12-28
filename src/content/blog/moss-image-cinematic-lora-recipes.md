@@ -216,6 +216,10 @@ Huggingface 上还有一个库，叫 [GirlsLike LoRA 模型库](https://huggingf
 
 ---
 
+度娘链接：
+
+https://pan.baidu.com/s/1JyvY4QzQEt3HfcBNKfh2gw?pwd=k6xs 
+
 最后我在 Bilibili 发布了这篇文章的视频版，内容大致差不多，但讲解节奏稍有不同，毕竟文字版修改起来更简单，最后的定稿与最初的提纲稍稍有些不一样。
 
 [https://www.bilibili.com/video/BV1i9S8zHEpU/](https://www.bilibili.com/video/BV1i9S8zHEpU/)
