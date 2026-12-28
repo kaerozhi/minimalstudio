@@ -1,10 +1,15 @@
 ---
-title: "有手就行！Tela 傻瓜式入门教程"
+title: 有手就行！Tela 傻瓜式入门教程
 date: 2026-12-28
-draft: true
-categories: [AI]
-tags: ["分享", "Minimax H3", "Tela", "傻瓜教程"]
-description: "零 Python 依赖、最高提速 81%、24G 显存直出 1080p：三步用 Agent 把 MiniMax H3 原生 CUDA 推理引擎 Tela 跑通，附避坑配置与 10 步自定义 Sigma。"
+draft: false
+categories:
+  - AI
+tags:
+  - 分享
+  - Minimax H3
+  - Tela
+  - 傻瓜教程
+description: 零 Python 依赖、最高提速 81%、24G 显存直出 1080p：三步用 Agent 把 MiniMax H3 原生 CUDA 推理引擎 Tela 跑通，附避坑配置与 10 步自定义 Sigma。
 photos:
   - https://media.kaerozhi.com/2026/12/57eba491cb6d643e6033c521f05aad97.png
 ---
