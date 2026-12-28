@@ -10,7 +10,7 @@ tags:
   - 傻瓜教程
 description: 直出 1080p 让我直接选择放弃用 ComfyUI 出视频。
 photos:
-  - https://media.kaerozhi.com/2026/12/57eba491cb6d643e6033c521f05aad97.png
+  - https://media.kaerozhi.com/2026/12/63db0a4b05e61a23c1e6baea87375158.png
 ---
 
 有手就行！今天花几分钟，带你傻瓜式上手 **Tela**，直接把 MiniMax H3 的视频生成跑通、画质拉满。
