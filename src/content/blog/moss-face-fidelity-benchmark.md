@@ -1,5 +1,5 @@
 ---
-title: "为什么我的橘色 LoRA 表现不佳？MOSS 脸模兼容性横评"
+title: "为什么我的角色 LoRA 表现不佳？MOSS 脸模兼容性横评"
 date: 2027-01-01
 categories:
   - AI
